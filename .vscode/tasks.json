@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Desplegar en Cloud Run",
+      "type": "shell",
+      "command": "gcloud",
+      "args": [
+        "run",
+        "deploy",
+        "hello-world-python-source-code",
+        "--source",
+        ".",
+        "--region",
+        "us-west1",
+        "--project",
+        "hello-world-python-service",
+        "--quiet"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

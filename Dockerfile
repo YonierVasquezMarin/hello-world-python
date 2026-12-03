@@ -7,10 +7,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
+COPY --from=datadog/serverless-init:1 /datadog-init /app/datadog-init
 
 RUN useradd --create-home --uid 1000 appuser \
     && chown -R appuser:appuser /app
@@ -18,4 +22,5 @@ USER appuser
 
 EXPOSE 8080
 
-CMD exec gunicorn --bind "0.0.0.0:${PORT}" --workers 1 --threads 8 --timeout 0 main:app
+ENTRYPOINT ["/app/datadog-init"]
+CMD ["sh", "-c", "exec ddtrace-run gunicorn --bind 0.0.0.0:${PORT} --workers 1 --threads 8 --timeout 0 main:app"]

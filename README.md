@@ -55,3 +55,33 @@ Para desplegar cambios nuevos, se suben con:
 Si se desea desplegar usando un repositorio de GitHub, es necesario crear un repositorio y un DockerFile, conectar el repo mediante la UI de la consola web.
 Cada vez que se hace push en el repositorio remoto, se lanza un Cloud Trigger, el cual toma los nuevos cambios y los publica en el API.
 Si surge un error en GCP al procesar GitHub, se puede re-lanzar Cloud Trigger, con eso sería suficiente.
+
+## Datadog
+
+La telemetria va dentro de la misma imagen. Cada `gcloud run deploy --source .` la incluye, sin sidecar y sin volver a ejecutar `datadog-ci`.
+
+`requirements.txt` instala `ddtrace`. El `Dockerfile` copia `serverless-init` y arranca Gunicorn con `ddtrace-run`, que instrumenta Flask. `serverless-init` envia trazas, metricas y los logs de stdout y stderr a Datadog.
+
+La API key no esta en el repositorio. Quedo en Secret Manager:
+
+- Proyecto: `hello-world-python-service`
+- Secreto: `datadog-api-key`
+- Valor: la API key de Datadog
+
+La cuenta con la que corre Cloud Run, `584114919562-compute@developer.gserviceaccount.com`, tiene el rol Secret Manager Secret Accessor sobre ese secreto. Sin ese rol, la revision no puede leer la key.
+
+En la consola web se cargaron asi: en Secret Manager, **Create secret** con el nombre `datadog-api-key`; en el secreto, **Permissions** y **Grant access** para la cuenta de arriba con el rol Secret Manager Secret Accessor; en Cloud Run, **Edit and deploy new revision**, **Variables and secrets**, las variables de la tabla y **Reference a secret** para exponer `DD_API_KEY` como variable de entorno.
+
+Esas variables quedaron en el servicio `hello-world-python-source-code` (`us-west1`):
+
+| Nombre | Valor |
+| --- | --- |
+| `DD_SITE` | `datadoghq.com` |
+| `DD_SERVICE` | `hello-world-python-source-code` |
+| `DD_ENV` | `dev` |
+| `DD_SOURCE` | `python` |
+| `DD_LOGS_ENABLED` | `true` |
+| `DD_LOGS_INJECTION` | `true` |
+| `DD_API_KEY` | secreto `datadog-api-key`, version `latest` |
+
+`DD_SITE` tiene que ser el sitio de la cuenta. 
