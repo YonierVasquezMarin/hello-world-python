@@ -45,3 +45,7 @@ Luego, si el proyecto es nuevo y no tiene facturación, se configura así:
 Con el fin de que el API esté activa en internet, se levanta mediante:
 
 ```gcloud run deploy <id-service> --source .```
+
+### Despliegue con GitHub
+
+Si se desea desplegar usando un repositorio de GitHub, es necesario crear un repositorio y conectarlo mediante la UI de la consola web.
