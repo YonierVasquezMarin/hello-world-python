@@ -40,12 +40,18 @@ Luego, si el proyecto es nuevo y no tiene facturación, se configura así:
 
 ```gcloud billing projects link <id-project> --billing-account=<id-billing>```
 
-### Despliegue del API
+### Despliegue con CLI
 
 Con el fin de que el API esté activa en internet, se levanta mediante:
 
-```gcloud run deploy <id-service> --source .```
+```gcloud run deploy <id-service> --source . --clear-base-image```
+
+Para desplegar cambios nuevos, se suben con:
+
+```gcloud run deploy <id-service> --source . --clear-base-image```
 
 ### Despliegue con GitHub
 
-Si se desea desplegar usando un repositorio de GitHub, es necesario crear un repositorio y conectarlo mediante la UI de la consola web.
+Si se desea desplegar usando un repositorio de GitHub, es necesario crear un repositorio y un DockerFile, conectar el repo mediante la UI de la consola web.
+Cada vez que se hace push en el repositorio remoto, se lanza un Cloud Trigger, el cual toma los nuevos cambios y los publica en el API.
+Si surge un error en GCP al procesar GitHub, se puede re-lanzar Cloud Trigger, con eso sería suficiente.
