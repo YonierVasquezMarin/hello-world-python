@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "clean-architecture": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "16c740b7d76c50c96cd007c76109c9a43ab22af7132bd434b8931c3235e45a97",
+      "skillPath": "clean-architecture/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

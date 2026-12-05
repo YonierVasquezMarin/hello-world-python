@@ -84,4 +84,32 @@ Esas variables quedaron en el servicio `hello-world-python-source-code` (`us-wes
 | `DD_LOGS_INJECTION` | `true` |
 | `DD_API_KEY` | secreto `datadog-api-key`, version `latest` |
 
-`DD_SITE` tiene que ser el sitio de la cuenta. 
+`DD_SITE` tiene que ser el sitio de la cuenta.
+
+## GrowthBook
+
+Los flags salen de GrowthBook. Al arrancar, y luego cada cinco minutos, el proceso pide el feature `theme` y guarda el snapshot tipado en memoria. Cada instancia de Cloud Run tiene su propia copia.
+
+El feature `theme` es JSON. Hoy su valor es:
+
+```json
+{
+  "baseColor": "#0057a8"
+}
+```
+
+La client key no está en el repositorio. En local se puede copiar `.env.example` a `.env`. En Cloud Run se configura como variable de entorno o como secreto, del mismo modo que la API key de Datadog.
+
+| Nombre | Valor |
+| --- | --- |
+| `GROWTHBOOK_API_HOST` | `https://cdn.growthbook.io`, salvo otro host |
+| `GROWTHBOOK_CLIENT_KEY` | client key del SDK |
+| `GROWTHBOOK_REFRESH_SECONDS` | `300` |
+
+`GET /api/v1/theme/base-color` responde el color base:
+
+```json
+{ "baseColor": "#0057a8" }
+```
+
+Si todavía no hubo una carga correcta, ese endpoint responde `503`. La ruta `/` no consulta GrowthBook: si falta la client key, el proceso igual levanta. 
