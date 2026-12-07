@@ -1,7 +1,11 @@
 import logging
 import threading
-from collections.abc import Mapping
-from typing import Any, Protocol
+from typing import Any, Mapping
+
+try:
+    from typing import Protocol
+except ImportError:  # Python 3.7
+    from typing_extensions import Protocol
 
 from app.domain.models import AppFeatures
 

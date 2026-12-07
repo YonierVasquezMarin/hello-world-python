@@ -1,6 +1,5 @@
 import threading
-from collections.abc import Callable, Mapping
-from typing import Any
+from typing import Any, Callable, Mapping, Optional
 
 GrowthBookFactory = Callable[[str, str], Any]
 
@@ -16,7 +15,7 @@ class GrowthBookSource:
         self,
         api_host: str,
         client_key: str,
-        client_factory: GrowthBookFactory | None = None,
+        client_factory: Optional[GrowthBookFactory] = None,
     ) -> None:
         self._api_host = api_host
         self._client_key = client_key.strip()
