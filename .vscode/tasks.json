@@ -26,6 +26,27 @@
         "focus": true
       },
       "problemMatcher": []
+    },
+    {
+      "label": "Arrancar servidor local",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "flask",
+        "--app",
+        "main",
+        "run"
+      ],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "focus": true
+      },
+      "problemMatcher": []
     }
   ]
 }
