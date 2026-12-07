@@ -39,6 +39,20 @@ class FeatureFlagServiceTests(unittest.TestCase):
         )
         self.assertEqual(features.model_dump(by_alias=True), {"theme": {"baseColor": "#0057a8"}})
 
+    def test_conserva_propiedades_adicionales_del_documento(self) -> None:
+        payload = {
+            "theme": {"baseColor": "#0057a8", "fontFamily": "Inter"},
+            "locale": "es",
+        }
+        source = FakeSource(payload)
+        service = FeatureFlagService(source, refresh_seconds=300)
+        service.refresh()
+
+        features = service.get_app_features()
+
+        self.assertEqual(features.model_dump(by_alias=True), payload)
+        self.assertEqual(features.theme.base_color, "#0057a8")
+
     def test_refresca_al_vencer_el_intervalo(self) -> None:
         source = FakeSource()
         service = FeatureFlagService(source, refresh_seconds=0.05)

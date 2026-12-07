@@ -20,18 +20,28 @@ class FakeFlags:
 
 
 class ThemeServiceTests(unittest.TestCase):
-    def test_proyecta_solo_el_color_base(self) -> None:
-        flags = FakeFlags(AppFeatures.model_validate({"theme": {"baseColor": "#0057a8"}}))
+    def test_devuelve_la_seccion_theme_completa(self) -> None:
+        flags = FakeFlags(
+            AppFeatures.model_validate(
+                {
+                    "theme": {"baseColor": "#0057a8", "fontFamily": "Inter"},
+                    "locale": "es",
+                }
+            )
+        )
         service = ThemeService(flags)
 
-        color = service.get_base_color()
+        theme = service.get_theme()
 
         self.assertEqual(flags.calls, 1)
-        self.assertEqual(color.model_dump(by_alias=True), {"baseColor": "#0057a8"})
+        self.assertEqual(
+            theme.model_dump(by_alias=True),
+            {"baseColor": "#0057a8", "fontFamily": "Inter"},
+        )
 
     def test_propaga_la_ausencia_de_snapshot(self) -> None:
         flags = FakeFlags(error=FeaturesUnavailableError("Los flags no están disponibles"))
         service = ThemeService(flags)
 
         with self.assertRaises(FeaturesUnavailableError):
-            service.get_base_color()
+            service.get_theme()

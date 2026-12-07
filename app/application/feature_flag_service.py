@@ -18,11 +18,15 @@ class FeaturesUnavailableError(Exception):
 
 class FeatureSource(Protocol):
     def fetch_features(self) -> Mapping[str, Any]:
-        """Documento JSON de flags, con la clave `theme`."""
+        """Documento JSON de flags, con las propiedades que publique la fuente."""
 
 
 class FeatureFlagService:
-    """Caché tipada de GrowthBook. La única lectura pública es el snapshot completo."""
+    """Caché del documento de flags.
+
+    No interpreta secciones concretas: guarda el snapshot completo,
+    incluidas las propiedades que todavía no tienen modelo propio.
+    """
 
     def __init__(self, source: FeatureSource, refresh_seconds: float) -> None:
         self._source = source

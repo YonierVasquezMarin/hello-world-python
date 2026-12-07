@@ -108,7 +108,7 @@ La client key no está en el repositorio. En local se puede copiar `.env.example
 | `GROWTHBOOK_CLIENT_KEY` | client key del SDK |
 | `GROWTHBOOK_REFRESH_SECONDS` | `300` |
 
-`GET /api/v1/theme/base-color` responde el color base:
+`GET /api/v1/theme` responde la sección `theme` completa:
 
 ```json
 { "baseColor": "#0057a8" }

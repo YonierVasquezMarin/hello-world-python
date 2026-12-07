@@ -10,8 +10,8 @@ FEATURE_KEY = "ai-assistant"
 class GrowthBookSource:
     """Adaptador del SDK síncrono de GrowthBook.
 
-    Lee el feature ``ai-assistant``. Su valor es el documento
-    ``{"theme": {"baseColor": "#0057a8"}}``.
+    Lee el feature ``ai-assistant``. Su valor es un objeto JSON:
+    hoy incluye ``theme`` y puede traer más propiedades.
     """
 
     def __init__(

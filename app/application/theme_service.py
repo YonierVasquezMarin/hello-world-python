@@ -3,17 +3,8 @@ try:
 except ImportError:  # Python 3.7
     from typing_extensions import Protocol
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from app.domain.models import AppFeatures
-
-
-class BaseColor(BaseModel):
-    """Proyección del color base que responde el endpoint."""
-
-    model_config = ConfigDict(populate_by_name=True)
-
-    base_color: str = Field(alias="baseColor", pattern=r"^#[0-9A-Fa-f]{6}$")
+from app.domain.response import ThemeResponse
 
 
 class _FeatureFlags(Protocol):
@@ -22,11 +13,11 @@ class _FeatureFlags(Protocol):
 
 
 class ThemeService:
-    """Caso de uso del endpoint de color base."""
+    """Caso de uso del endpoint de theme."""
 
     def __init__(self, feature_flags: _FeatureFlags) -> None:
         self._feature_flags = feature_flags
 
-    def get_base_color(self) -> BaseColor:
+    def get_theme(self) -> ThemeResponse:
         features = self._feature_flags.get_app_features()
-        return BaseColor(base_color=features.theme.base_color)
+        return ThemeResponse.model_validate(features.theme.model_dump(by_alias=True))
