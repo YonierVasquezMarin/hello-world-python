@@ -17,8 +17,8 @@ class FeaturesUnavailableError(Exception):
 
 
 class FeatureSource(Protocol):
-    def fetch_theme(self) -> Mapping[str, Any]:
-        """JSON crudo del feature `theme`."""
+    def fetch_features(self) -> Mapping[str, Any]:
+        """Documento JSON de flags, con la clave `theme`."""
 
 
 class FeatureFlagService:
@@ -55,8 +55,8 @@ class FeatureFlagService:
     def refresh(self) -> None:
         with self._refresh_lock:
             try:
-                theme = self._source.fetch_theme()
-                snapshot = AppFeatures.model_validate({"theme": theme})
+                payload = self._source.fetch_features()
+                snapshot = AppFeatures.model_validate(payload)
             except Exception:
                 logger.exception("No se pudo refrescar los flags de GrowthBook")
                 return

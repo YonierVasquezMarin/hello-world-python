@@ -9,12 +9,14 @@ from app.domain.models import AppFeatures
 
 class FakeSource:
     def __init__(self, payload: Mapping[str, Any] | None = None, error: Exception | None = None) -> None:
-        self.payload = {"baseColor": "#0057a8"} if payload is None else payload
+        self.payload = (
+            {"theme": {"baseColor": "#0057a8"}} if payload is None else payload
+        )
         self.error = error
         self.calls = 0
         self.second_call = threading.Event()
 
-    def fetch_theme(self) -> Mapping[str, Any]:
+    def fetch_features(self) -> Mapping[str, Any]:
         self.calls += 1
         if self.calls >= 2:
             self.second_call.set()

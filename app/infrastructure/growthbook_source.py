@@ -4,11 +4,14 @@ from typing import Any, Callable, Mapping, Optional
 GrowthBookFactory = Callable[[str, str], Any]
 
 
+FEATURE_KEY = "ai-assistant"
+
+
 class GrowthBookSource:
     """Adaptador del SDK síncrono de GrowthBook.
 
-    Devuelve el JSON crudo del feature `theme`, cuyo valor es
-    ``{"baseColor": "#0057a8"}``.
+    Lee el feature ``ai-assistant``. Su valor es el documento
+    ``{"theme": {"baseColor": "#0057a8"}}``.
     """
 
     def __init__(
@@ -23,7 +26,7 @@ class GrowthBookSource:
         self._client: Any = None
         self._lock = threading.Lock()
 
-    def fetch_theme(self) -> Mapping[str, Any]:
+    def fetch_features(self) -> Mapping[str, Any]:
         if not self._client_key:
             raise RuntimeError("GROWTHBOOK_CLIENT_KEY no está configurada")
 
@@ -31,10 +34,12 @@ class GrowthBookSource:
             if self._client is None:
                 self._client = self._client_factory(self._api_host, self._client_key)
             self._client.load_features(force_refresh=True)
-            value = self._client.get_feature_value("theme", None)
+            value = self._client.get_feature_value(FEATURE_KEY, None)
 
         if not isinstance(value, dict):
-            raise ValueError("El feature theme de GrowthBook no es un objeto JSON")
+            raise ValueError(
+                "GrowthBook no devolvió el feature ai-assistant como objeto JSON."
+            )
         return dict(value)
 
 

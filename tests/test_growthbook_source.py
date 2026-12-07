@@ -7,7 +7,7 @@ class FakeGrowthBook:
     def __init__(self) -> None:
         self.force_refresh: bool | None = None
         self.feature_key: str | None = None
-        self.value: object = {"baseColor": "#0057a8"}
+        self.value: object = {"theme": {"baseColor": "#0057a8"}}
 
     def load_features(self, force_refresh: bool = False) -> None:
         self.force_refresh = force_refresh
@@ -26,11 +26,11 @@ class GrowthBookSourceTests(unittest.TestCase):
             client_factory=lambda api_host, client_key: client,
         )
 
-        theme = source.fetch_theme()
+        features = source.fetch_features()
 
-        self.assertEqual(theme, {"baseColor": "#0057a8"})
+        self.assertEqual(features, {"theme": {"baseColor": "#0057a8"}})
         self.assertTrue(client.force_refresh)
-        self.assertEqual(client.feature_key, "theme")
+        self.assertEqual(client.feature_key, "ai-assistant")
 
     def test_sin_client_key_no_crea_el_cliente(self) -> None:
         created = False
@@ -43,9 +43,23 @@ class GrowthBookSourceTests(unittest.TestCase):
         source = GrowthBookSource("https://cdn.growthbook.io", "  ", client_factory=factory)
 
         with self.assertRaises(RuntimeError):
-            source.fetch_theme()
+            source.fetch_features()
 
         self.assertFalse(created)
+
+    def test_sin_feature_explica_que_falta_el_objeto(self) -> None:
+        client = FakeGrowthBook()
+        client.value = None
+        source = GrowthBookSource(
+            "https://cdn.growthbook.io",
+            "sdk-test",
+            client_factory=lambda api_host, client_key: client,
+        )
+
+        with self.assertRaises(ValueError) as caught:
+            source.fetch_features()
+
+        self.assertIn("ai-assistant", str(caught.exception))
 
     def test_un_valor_que_no_es_objeto_falla(self) -> None:
         client = FakeGrowthBook()
@@ -57,4 +71,4 @@ class GrowthBookSourceTests(unittest.TestCase):
         )
 
         with self.assertRaises(ValueError):
-            source.fetch_theme()
+            source.fetch_features()

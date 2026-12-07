@@ -88,13 +88,15 @@ Esas variables quedaron en el servicio `hello-world-python-source-code` (`us-wes
 
 ## GrowthBook
 
-Los flags salen de GrowthBook. Al arrancar, y luego cada cinco minutos, el proceso pide el feature `theme` y guarda el snapshot tipado en memoria. Cada instancia de Cloud Run tiene su propia copia.
+Los flags salen de GrowthBook. Al arrancar, y luego cada cinco minutos, el proceso pide el feature `ai-assistant` y guarda el snapshot tipado en memoria. Cada instancia de Cloud Run tiene su propia copia.
 
-El feature `theme` es JSON. Hoy su valor es:
+El feature `ai-assistant` es JSON. Hoy su valor es:
 
 ```json
 {
-  "baseColor": "#0057a8"
+  "theme": {
+    "baseColor": "#0057a8"
+  }
 }
 ```
 
