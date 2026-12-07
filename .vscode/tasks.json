@@ -30,7 +30,7 @@
     {
       "label": "Arrancar servidor local",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/Scripts/python.exe",
+      "command": "python",
       "args": [
         "-m",
         "flask",
