@@ -4,9 +4,13 @@ API sencilla con un hello world hecho en Python, usando el framework Flask.
 
 ## Como instalar los paquetes
 
-Para instalar todos los paquetes del proyecto se usa el siguiente comando:
+El proyecto usa Python 3.12, el de la carpeta `.venv`. El `python` de `C:\python37` no sirve: `google-adk` pide Python 3.11 o superior.
 
-```pip install -r requirements.txt```
+Para instalar los paquetes con ese entorno:
+
+```
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
 
 ## Como levantar el servicio
 
