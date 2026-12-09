@@ -3,3 +3,4 @@ gunicorn
 growthbook
 pydantic
 python-dotenv
+google-adk

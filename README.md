@@ -114,4 +114,37 @@ La client key no está en el repositorio. En local se puede copiar `.env.example
 { "baseColor": "#0057a8" }
 ```
 
-Si todavía no hubo una carga correcta, ese endpoint responde `503`. La ruta `/` no consulta GrowthBook: si falta la client key, el proceso igual levanta. 
+Si todavía no hubo una carga correcta, ese endpoint responde `503`. La ruta `/` no consulta GrowthBook: si falta la client key, el proceso igual levanta.
+
+## Chat
+
+`POST /api/v1/chat` envía un prompt al agente de Google ADK. El proceso llama a Gemini con la API key de AI Studio. Sin `GOOGLE_API_KEY` el API arranca igual y ese endpoint responde `503`.
+
+La clave no está en el repositorio. En local se copia `.env.example` a `.env`.
+
+| Nombre | Valor |
+| --- | --- |
+| `GOOGLE_GENAI_USE_ENTERPRISE` | `FALSE`, para usar AI Studio y no Vertex |
+| `GOOGLE_API_KEY` | API key creada en Google AI Studio |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite`, salvo otro modelo de la capa gratuita |
+
+El primer mensaje puede ir sin sesión:
+
+```json
+{ "prompt": "¿Cuál es la moneda de Francia?" }
+```
+
+La respuesta trae el id que hay que reutilizar en los turnos siguientes:
+
+```json
+{ "reply": "La moneda de Francia es el euro.", "sessionId": "abc123" }
+```
+
+La sesión vive en la memoria del proceso. Se pierde al reiniciar. El mismo agente se puede probar aparte, sin pasar por Flask, desde la carpeta `agents`:
+
+```
+adk web
+```
+
+Esa interfaz queda en `http://localhost:8000` y es solo de desarrollo. Flask sigue en el puerto `8080`. Cada proceso guarda sus propias sesiones.
+ 

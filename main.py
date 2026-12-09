@@ -8,11 +8,14 @@ from flask import Flask
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
+from app.application.chat_service import ChatService
 from app.application.feature_flag_service import FeatureFlagService
 from app.application.theme_service import ThemeService
+from app.infrastructure.adk_chat_gateway import UnavailableChatGateway, build_adk_chat_gateway
 from app.infrastructure.config import load_settings
 from app.infrastructure.datadog import instrument_app, read_datadog_config
 from app.infrastructure.growthbook_source import GrowthBookSource
+from app.presentation.chat_controller import create_chat_controller
 from app.presentation.theme_controller import create_theme_controller
 
 _stdout_ready = False
@@ -42,6 +45,13 @@ def create_app() -> Flask:
     feature_flags.start()
     theme_service = ThemeService(feature_flags)
     app.register_blueprint(create_theme_controller(theme_service))
+    if settings.google_api_key:
+        log.info("Chat activo con el modelo %s", settings.gemini_model)
+        chat_gateway = build_adk_chat_gateway()
+    else:
+        log.warning("Falta GOOGLE_API_KEY. El chat queda apagado.")
+        chat_gateway = UnavailableChatGateway()
+    app.register_blueprint(create_chat_controller(ChatService(chat_gateway)))
 
     @app.route("/")
     def hello_world():
