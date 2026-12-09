@@ -1,8 +1,8 @@
-# Hello World Python
+# 👋 Hello World Python
 
 API sencilla con un hello world hecho en Python, usando el framework Flask.
 
-## Como instalar los paquetes
+## 📦 Como instalar los paquetes
 
 El proyecto usa Python 3.12, el de la carpeta `.venv`. El `python` de `C:\python37` no sirve: `google-adk` pide Python 3.11 o superior.
 
@@ -12,15 +12,15 @@ Para instalar los paquetes con ese entorno:
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Como levantar el servicio
+## ▶️ Como levantar el servicio
 
 Para levantar el API se usa el siguiente comando:
 
 ```flask --app main run```
 
-## Despliege en GCP
+## ☁️ Despliege en GCP
 
-### Creación y asignación de proyecto
+### 🗂️ Creación y asignación de proyecto
 
 Antes de desplegar el API, es necesario ver los proyectos disponibles:
 
@@ -34,7 +34,7 @@ Luego, se pone dicho proyecto como default:
 
 ```gcloud config set project <id-project>```
 
-### Activación de facturación
+### 💳 Activación de facturación
 
 Un proyecto solo puede funcionar si tiene facturación activa, para esto, se pueden ver las formas posibles con:
 
@@ -44,7 +44,7 @@ Luego, si el proyecto es nuevo y no tiene facturación, se configura así:
 
 ```gcloud billing projects link <id-project> --billing-account=<id-billing>```
 
-### Despliegue con CLI
+### ⌨️ Despliegue con CLI
 
 Con el fin de que el API esté activa en internet, se levanta mediante:
 
@@ -54,13 +54,13 @@ Para desplegar cambios nuevos, se suben con:
 
 ```gcloud run deploy <id-service> --source . --clear-base-image```
 
-### Despliegue con GitHub
+### 🐙 Despliegue con GitHub
 
 Si se desea desplegar usando un repositorio de GitHub, es necesario crear un repositorio y un DockerFile, conectar el repo mediante la UI de la consola web.
 Cada vez que se hace push en el repositorio remoto, se lanza un Cloud Trigger, el cual toma los nuevos cambios y los publica en el API.
 Si surge un error en GCP al procesar GitHub, se puede re-lanzar Cloud Trigger, con eso sería suficiente.
 
-## Datadog
+## 🐶 Datadog
 
 La petición entra a Flask. Al terminar, el mismo proceso envía la traza a Datadog y, si `DD_LOGS_ENABLED` está activo, también los logs. Ese envío usa la API key y el sitio de la cuenta, así que en local se prueba con `flask --app main run` y el `.env`, sin Docker y sin agente.
 
@@ -90,7 +90,7 @@ Esas variables quedaron en el servicio `hello-world-python-source-code` (`us-wes
 
 `DD_SITE` tiene que ser el sitio de la cuenta. Con `DD_API_KEY` presente, el proceso activa el envío directo; no hace falta otra variable. El `Dockerfile` arranca Gunicorn sobre `main:app`. Las trazas pueden tardar un segundo en aparecer en APM, bajo el servicio de `DD_SERVICE`.
 
-## GrowthBook
+## 🚩 GrowthBook
 
 Los flags salen de GrowthBook. Al arrancar, y luego cada cinco minutos, el proceso pide el feature `ai-assistant` y guarda el snapshot tipado en memoria. Cada instancia de Cloud Run tiene su propia copia.
 
@@ -120,7 +120,7 @@ La client key no está en el repositorio. En local se puede copiar `.env.example
 
 Si todavía no hubo una carga correcta, ese endpoint responde `503`. La ruta `/` no consulta GrowthBook: si falta la client key, el proceso igual levanta.
 
-## Chat
+## 💬 Chat
 
 `POST /api/v1/chat` envía un prompt al agente de Google ADK. El proceso llama a Gemini con la API key de AI Studio. Sin `GOOGLE_API_KEY` el API arranca igual y ese endpoint responde `503`.
 
