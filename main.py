@@ -1,28 +1,39 @@
 import logging
 import os
 import sys
+from pathlib import Path
 
+from dotenv import load_dotenv
 from flask import Flask
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 from app.application.feature_flag_service import FeatureFlagService
 from app.application.theme_service import ThemeService
 from app.infrastructure.config import load_settings
+from app.infrastructure.datadog import instrument_app, read_datadog_config
 from app.infrastructure.growthbook_source import GrowthBookSource
 from app.presentation.theme_controller import create_theme_controller
 
+_stdout_ready = False
+
 
 def _configure_logging() -> None:
+    global _stdout_ready
     root = logging.getLogger()
-    if root.handlers:
-        return
-    handler = logging.StreamHandler(sys.stdout)
-    handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
-    root.addHandler(handler)
     root.setLevel(logging.INFO)
+    if not _stdout_ready:
+        handler = logging.StreamHandler(sys.stdout)
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+        root.addHandler(handler)
+        _stdout_ready = True
 
 
 def create_app() -> Flask:
     _configure_logging()
+    datadog = read_datadog_config()
+    log = logging.getLogger(__name__)
+
     app = Flask(__name__)
 
     settings = load_settings()
@@ -35,7 +46,18 @@ def create_app() -> Flask:
     @app.route("/")
     def hello_world():
         """Example Hello World route."""
-        return f"Hello World from Python, for everybody!"
+        return "Hello World from Python, for everybody!"
+
+    instrument_app(app, datadog)
+    if datadog.enabled:
+        log.info(
+            "Datadog envía las trazas de %s (%s) directo a %s",
+            datadog.service,
+            datadog.env,
+            datadog.site,
+        )
+    else:
+        log.warning("Falta DD_API_KEY. La telemetría de Datadog queda apagada.")
 
     return app
 

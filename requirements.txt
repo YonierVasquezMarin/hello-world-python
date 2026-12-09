@@ -1,6 +1,5 @@
 flask
 gunicorn
-ddtrace
 growthbook
 pydantic
 python-dotenv

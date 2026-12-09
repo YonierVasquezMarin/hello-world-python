@@ -58,11 +58,11 @@ Si surge un error en GCP al procesar GitHub, se puede re-lanzar Cloud Trigger, c
 
 ## Datadog
 
-La telemetria va dentro de la misma imagen. Cada `gcloud run deploy --source .` la incluye, sin sidecar y sin volver a ejecutar `datadog-ci`.
+La petición entra a Flask. Al terminar, el mismo proceso envía la traza a Datadog y, si `DD_LOGS_ENABLED` está activo, también los logs. Ese envío usa la API key y el sitio de la cuenta, así que en local se prueba con `flask --app main run` y el `.env`, sin Docker y sin agente.
 
-`requirements.txt` instala `ddtrace`. El `Dockerfile` copia `serverless-init` y arranca Gunicorn con `ddtrace-run`, que instrumenta Flask. `serverless-init` envia trazas, metricas y los logs de stdout y stderr a Datadog.
+`main.py` lee `.env` al arrancar. Si hay `DD_API_KEY`, cada respuesta deja una traza y, con `DD_LOGS_ENABLED`, los logs salen por el intake HTTP. Sin esa key el API arranca igual y la telemetría queda apagada.
 
-La API key no esta en el repositorio. Quedo en Secret Manager:
+La API key no está en el repositorio. En local se copia `.env.example` a `.env`. En Cloud Run quedó en Secret Manager:
 
 - Proyecto: `hello-world-python-service`
 - Secreto: `datadog-api-key`
@@ -84,7 +84,7 @@ Esas variables quedaron en el servicio `hello-world-python-source-code` (`us-wes
 | `DD_LOGS_INJECTION` | `true` |
 | `DD_API_KEY` | secreto `datadog-api-key`, version `latest` |
 
-`DD_SITE` tiene que ser el sitio de la cuenta.
+`DD_SITE` tiene que ser el sitio de la cuenta. Con `DD_API_KEY` presente, el proceso activa el envío directo; no hace falta otra variable. El `Dockerfile` arranca Gunicorn sobre `main:app`. Las trazas pueden tardar un segundo en aparecer en APM, bajo el servicio de `DD_SERVICE`.
 
 ## GrowthBook
 
