@@ -48,7 +48,18 @@ def create_app() -> Flask:
     theme_service = ThemeService(feature_flags)
     app.register_blueprint(create_theme_controller(theme_service))
     if settings.google_api_key:
-        log.info("Chat activo con el modelo %s", settings.gemini_model)
+        from agents.asistente.agent import langfuse_configured
+
+        if langfuse_configured():
+            log.info(
+                "Chat activo con el modelo %s y el prompt de Langfuse",
+                settings.gemini_model,
+            )
+        else:
+            log.info(
+                "Chat activo con el modelo %s y el prompt local",
+                settings.gemini_model,
+            )
         chat_gateway = build_adk_chat_gateway()
     else:
         log.warning("Falta GOOGLE_API_KEY. El chat queda apagado.")

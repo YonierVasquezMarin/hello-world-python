@@ -104,6 +104,33 @@ class AdkChatGatewayTests(unittest.TestCase):
         self.assertEqual(str(caught.exception), "El agente no está disponible")
 
 
+class BuildAdkChatGatewayTests(unittest.TestCase):
+    def test_precarga_el_prompt_antes_del_runner(self) -> None:
+        order: list[str] = []
+
+        def warm() -> None:
+            order.append("warm")
+
+        def runner(*_args: object, **_kwargs: object) -> object:
+            order.append("runner")
+            return object()
+
+        with (
+            patch("agents.asistente.agent.warm_system_prompt", side_effect=warm),
+            patch("google.adk.runners.Runner", side_effect=runner),
+            patch("google.adk.sessions.InMemorySessionService", return_value=object()),
+            patch(
+                "app.infrastructure.adk_chat_gateway.AdkChatGateway",
+                return_value=object(),
+            ),
+        ):
+            from app.infrastructure.adk_chat_gateway import build_adk_chat_gateway
+
+            build_adk_chat_gateway()
+
+        self.assertEqual(order, ["warm", "runner"])
+
+
 class UnavailableChatGatewayTests(unittest.TestCase):
     def test_responde_que_falta_la_clave(self) -> None:
         gateway = UnavailableChatGateway()

@@ -122,7 +122,7 @@ Si todavía no hubo una carga correcta, ese endpoint responde `503`. La ruta `/`
 
 ## 💬 Chat
 
-`POST /api/v1/chat` envía un prompt al agente de Google ADK. El proceso llama a Gemini con la API key de AI Studio. Sin `GOOGLE_API_KEY` el API arranca igual y ese endpoint responde `503`.
+`POST /api/v1/chat` envía un prompt al agente de Google ADK. El proceso llama a Gemini con la API key de AI Studio. El system prompt sale de Langfuse. Sin `GOOGLE_API_KEY` el API arranca igual y ese endpoint responde `503`.
 
 La clave no está en el repositorio. En local se copia `.env.example` a `.env`.
 
@@ -151,4 +151,26 @@ adk web
 ```
 
 Esa interfaz queda en `http://localhost:8000` y es solo de desarrollo. Flask sigue en el puerto `8080`. Cada proceso guarda sus propias sesiones.
- 
+
+## 🗒️ Langfuse
+
+El system prompt del asistente es un prompt de tipo text en Langfuse. Se llama `asistente` y se publica con la etiqueta `production`. El código pide esa etiqueta, no un número de versión: un cambio o una vuelta atrás se hacen en Langfuse, sin un deploy nuevo.
+
+Al arrancar el chat, el proceso pide el prompt y el SDK lo guarda cinco minutos. Pasado ese tiempo lo vuelve a pedir en segundo plano. Cada instancia de Cloud Run tiene su propia copia.
+
+Si faltan las claves, si Langfuse no responde o si el prompt no está, el agente usa este texto local:
+
+```
+Eres un asistente breve y claro. Respondes en español. Si no sabes algo, lo dices.
+```
+
+Las claves no están en el repositorio. En local se copia `.env.example` a `.env`. En Cloud Run se configuran como variable de entorno o como secreto, del mismo modo que la API key de Datadog. `LANGFUSE_BASE_URL` tiene que ser la región del proyecto.
+
+| Nombre | Valor |
+| --- | --- |
+| `LANGFUSE_PUBLIC_KEY` | clave pública del proyecto |
+| `LANGFUSE_SECRET_KEY` | clave secreta del proyecto |
+| `LANGFUSE_BASE_URL` | `https://cloud.langfuse.com` en UE, `https://us.cloud.langfuse.com` en EE. UU. |
+| `LANGFUSE_PROMPT_NAME` | `asistente` |
+| `LANGFUSE_PROMPT_LABEL` | `production`. En local se puede usar `latest` |
+

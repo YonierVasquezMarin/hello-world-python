@@ -122,8 +122,9 @@ def build_adk_chat_gateway() -> AdkChatGateway:
     from google.adk.runners import Runner
     from google.adk.sessions import InMemorySessionService
 
-    from agents.asistente.agent import root_agent
+    from agents.asistente.agent import root_agent, warm_system_prompt
 
+    warm_system_prompt()
     session_service = InMemorySessionService()
     runner = Runner(
         app_name=APP_NAME,
