@@ -5,6 +5,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 from flask import Flask
+from flask_cors import CORS
 
 load_dotenv(Path(__file__).resolve().parent / ".env")
 
@@ -38,6 +39,7 @@ def create_app() -> Flask:
     log = logging.getLogger(__name__)
 
     app = Flask(__name__)
+    CORS(app, origins="*", send_wildcard=True)
 
     settings = load_settings()
     source = GrowthBookSource(settings.growthbook_api_host, settings.growthbook_client_key)
